@@ -175,3 +175,30 @@ subprocess.run([sys.executable,str(R/'scripts/patch_v1219_guide.py')],check=True
 
 # Final 1.2.19 version and browser update metadata.
 subprocess.run([sys.executable,str(R/'scripts/patch_v1219_release.py')],check=True)
+
+# Draft metadata UI boundary: no public loader, credentials or release version change.
+subprocess.run([sys.executable,str(R/'scripts/patch_v1220_epg_ui.py')],check=True)
+
+# Draft per-profile Home rails, preserving the released version until acceptance.
+subprocess.run([sys.executable,str(R/'scripts/patch_v1221_home_ui.py')],check=True)
+
+# Draft archive capability contract: no verified production transport yet.
+subprocess.run([sys.executable,str(R/'scripts/patch_v1222_archive.py')],check=True)
+
+# DVR information only: recording backend remains absent and unverified.
+subprocess.run([sys.executable,str(R/'scripts/patch_v1223_dvr.py')],check=True)
+
+# Foreground-only reminders using the existing profile key and future-programme action.
+subprocess.run([sys.executable,str(R/'scripts/patch_v1224_reminders.py')],check=True)
+
+# Official chart links only; no feed ingestion.
+subprocess.run([sys.executable,str(R/'scripts/patch_v1225_chart_links.py')],check=True)
+
+# Observed native progression only, never external app opens.
+subprocess.run([sys.executable,str(R/'scripts/patch_v1226_playback.py')],check=True)
+
+# Scoped metadata backup and strict storage boundaries, no migration.
+subprocess.run([sys.executable,str(R/'scripts/patch_v1227_hardening.py')],check=True)
+
+# Recoverable metadata restore, not a multi-key localStorage atomicity claim.
+subprocess.run([sys.executable,str(R/'scripts/patch_v1227_journal.py')],check=True)
