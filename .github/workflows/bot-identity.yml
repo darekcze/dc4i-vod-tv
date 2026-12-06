@@ -1,0 +1,66 @@
+name: bot-identity
+
+# Fails a PR (or a push to main) when a commit
+#  - uses the hostname-derived identity dar@* (e.g. dar@macmini.tailce5e00.ts.net), or
+#  - is authored/committed as <name>@bots.dc4i.local without a matching "Bot: <Name>" trailer.
+# Part of the DC4I per-bot git identity system. Advisory on private repos on the free plan
+# (branch protection/rulesets are not available there); required once a ruleset can be enabled.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  bot-identity:
+    name: bot-identity
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check commit identities
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          norm() { printf '%s' "$1" | tr 'A-Z' 'a-z' | tr -cd 'a-z0-9'; }
+          if [ "$EVENT" = pull_request ]; then
+            commits=$(git rev-list --no-merges "$PR_BASE..$PR_HEAD")
+          elif [ "${PUSH_BEFORE#0000000}" != "$PUSH_BEFORE" ] || ! git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+            commits=$(git rev-list --no-merges -n 1 "$PUSH_AFTER")
+          else
+            commits=$(git rev-list --no-merges "$PUSH_BEFORE..$PUSH_AFTER")
+          fi
+          fail=0; n=0
+          for c in $commits; do
+            n=$((n+1)); s=${c:0:8}
+            ae=$(git log -1 --format=%ae "$c" | tr 'A-Z' 'a-z'); ce=$(git log -1 --format=%ce "$c" | tr 'A-Z' 'a-z')
+            for e in "$ae" "$ce"; do
+              case "$e" in
+                dar@*) echo "::error::commit $s uses the hostname-derived identity <$e>. Set an explicit identity (bots: bots/<name>.env)."; fail=1;;
+              esac
+            done
+            for e in "$ae" "$ce"; do
+              case "$e" in
+                *@bots.dc4i.local)
+                  want=$(norm "${e%@*}")
+                  have=$(git log -1 --format=%B "$c" | git interpret-trailers --parse | sed -n 's/^[Bb][Oo][Tt]:[[:space:]]*//p' | while IFS= read -r t; do norm "$t"; echo; done)
+                  if ! printf '%s\n' "$have" | grep -qx "$want"; then
+                    echo "::error::commit $s is by <$e> but has no matching 'Bot: ${e%@*}' trailer."; fail=1
+                  fi;;
+              esac
+            done
+          done
+          echo "checked $n commit(s)"
+          exit $fail
