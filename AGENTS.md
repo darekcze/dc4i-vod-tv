@@ -1,5 +1,20 @@
 # Agent Operating Instructions | DC4I VOD TV
 
+## Mandatory shared LG IPK deployment (all LG app projects, 2026-12-14)
+
+For every owner-authorized, developer-installable IPK on the provisioned LG OLED55G42LW, use the existing shared `dc4i-tv` v1.0.4 driver. The authoritative policy is `/Volumes/AI-Hot/Services/LGWebOSRemote/LG-DEPLOY-STANDARD.md`, also accessible on Mac mini at `/Volumes/Mac mini Data/AI-Hot/Services/LGWebOSRemote/LG-DEPLOY-STANDARD.md`. Read it and the driver's AGENTS.md, RUNBOOK.md and SKILL.md before any TV deployment.
+
+Standard physical installation command in the shared driver's working directory:
+
+```sh
+./dc4i-tv deploy --tv livingroom --app com.dc4i.vodtv --ipk /absolute/package.ipk --sha256 VERIFIED_SHA256
+```
+
+Replace the app ID with the exact IPK package ID for FeedTV, AIOS TV or another developer-installable app. This single command validates package identity/hash, wakes the TV when needed, closes only the target application, runs official webOS ares-install and reads back installed ID/version. No Home foreground prerequisite, no interruption of unrelated apps, no automatic app launch and no blind retry. Do not build an app-specific installation pipeline or route routine updates through legacy `scripts/install-vodtv.sh` or `install-vodtv.sh`.
+
+Preserve application-specific build, review, rollback, data-preservation and owner-authorization gates. An installed IPK does not prove playback. Full physical standby wake is not yet hardware validated, and unpaired LG devices require independent qualification. This policy supersedes old physical installation commands below, not product release requirements.
+
+
 1. **Read first:** [DC4I-BRAND-001](https://app.notion.com/p/3fb522ca403c81199c9bff92c1e84098), [project Notion](https://app.notion.com/p/403522ca403c812d9ffbf5a031d5e026), PROJECT.md, DELIVERY.md.
 2. Corporate identity follows DC4I-BRAND-001; for this application the Chairman additionally approved the dedicated neon DC4I VOD TV image from this conversation (assets/brand/DC4I_VOD_TV_Neon_Approved_2026-10-24.png). Preserve that neon product image in icon and splash. The canonical company logo is a separate asset.
    Preserve exact approved circuit-D + profile-C logo geometry in corporate brand uses. Asset: `assets/brand/DC4I_Official_Circuit_Profile_2026-10-24.png`, SHA256 `3f8624833ca1eb1609bb42013bfc703d185b59207778afab6802a0723a5e8771`. Never substitute the neon wordmark or AI-regenerated approximation.
@@ -27,4 +42,4 @@ For recurring technical operations such as installation, updates, builds, deploy
 When creating or improving reusable scripts, installers, deployment tools and automations, handle known environmental failure modes as part of the normal implementation, not as an afterthought. Use fast non-disruptive preflight checks for device/service reachability, distinguish observable facts from inferred causes (e.g. unreachable does not prove asleep), set bounded connect/auth/action timeouts, return actionable diagnostics and stable nonzero exit codes, terminate only owned stalled processes, and avoid endless or blind retries. Preserve the user's authority and non-disruption requirements: do not automatically wake, restart, launch, or alter production services unless explicitly approved. Add tests for failure paths and document verified behavior and remaining unknowns. Extend the existing canonical script and project AGENTS.md rather than inventing parallel procedures. A dry run does not prove real failure recovery.
 
 ## Mac Pro installation entrypoint
-Read [the canonical runbook](docs/INSTALLATION-AND-RELEASE.md) and use `scripts/install-vodtv.sh`, deployed at `/Volumes/AI-Hot/Services/LGWebOSRemote/install-vodtv.sh`. Compare revisions before deployment. Respect session restrictions and installation-only scope.
+For approved physical installation of a developer IPK, use the shared `dc4i-tv deploy` command above. Existing `scripts/install-vodtv.sh` and historical installer instructions are for special-case legacy recovery only, not the normal deployment transport. Keep original release and rollback gates.
