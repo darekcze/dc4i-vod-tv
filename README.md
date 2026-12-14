@@ -1,5 +1,19 @@
 # DC4I LG webOS Homebrew Repository
 
+## Standard LG developer-IPK installation (all applications)
+
+For every owner-authorized IPK installed on the paired livingroom LG, use the same shared `dc4i-tv` v1.0.4 CLI. Following build, verification and approval:
+
+```sh
+cd /Volumes/AI-Hot/Services/LGWebOSRemote
+./dc4i-tv deploy --tv livingroom --app com.dc4i.vodtv --ipk /absolute/package.ipk --sha256 VERIFIED_SHA256
+```
+
+For FeedTV, AIOS TV or another eligible developer app, use that application's exact IPK ID with the same command. It handles power/wake, target-only close, official ares-install and readback. No Home-screen prerequisite, competing installer, or interference with unrelated apps. Source of truth: `LG-DEPLOY-STANDARD.md` in the shared LGWebOSRemote service; agents must read its AGENTS.md and RUNBOOK.md. Historical `install-vodtv.sh` is for special-case recovery only.
+
+This device installation is separate from publishing the Cloudflare Pages catalog or verifying media playback. Wake from complete physical standby is not yet hardware-qualified.
+
+
 ![DC4I VOD TV neon icon](icons/dc4i-vod-tv-neon.png)
 
 Canonical TV repository: https://lg.darc.dev/
